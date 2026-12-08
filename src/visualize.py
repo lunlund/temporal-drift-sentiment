@@ -124,13 +124,13 @@ def plot_forward_performance():
     """Show performance as test periods move forward in time."""
 
     fig, axes = plt.subplots(
-        1, 3,
-        figsize=(13, 4),
-        sharey=True,
-        constrained_layout=True
+        1, 2,
+        figsize=(10, 4.5),
+        sharex=True,
+        sharey=True
     )
 
-    for i, train_period in enumerate(PERIODS):
+    for i, train_period in enumerate(PERIODS[:-1]):
 
         ax = axes[i]
 
@@ -143,7 +143,7 @@ def plot_forward_performance():
             scores = matrix.loc[train_period, test_periods]
 
             ax.plot(
-                test_periods,
+                np.arange(i, len(PERIODS)),
                 scores.values,
                 marker="o",
                 linewidth=2,
@@ -151,15 +151,31 @@ def plot_forward_performance():
                 label=MODEL_NAMES[model_type]
             )
 
+        ax.set_xticks(range(len(PERIODS)))
+        ax.set_xticklabels(PERIODS)
+        ax.set_xlim(-0.1, len(PERIODS) - 0.9)
+
         ax.set_title(f"Trained on {train_period}")
         ax.set_xlabel("Test Period")
         ax.set_ylim(0, 1)
         ax.grid(alpha=0.3)
 
     axes[0].set_ylabel("Macro-F1")
-    axes[0].legend(fontsize=8)
+
+    handles, labels = axes[0].get_legend_handles_labels()
+
+    fig.legend(
+        handles,
+        labels,
+        loc="lower center",
+        ncol=4,
+        frameon=False,
+        fontsize=9
+    )
 
     fig.suptitle("Forward Temporal Performance")
+
+    fig.tight_layout(rect=[0, 0.08, 1, 0.94])
 
     save_figure(fig, "02_forward_performance.png")
 
@@ -176,7 +192,7 @@ def plot_temporal_drop():
     x = np.arange(len(pairs))
     width = 0.18
 
-    fig, ax = plt.subplots(figsize=(9, 5))
+    fig, ax = plt.subplots(figsize=(9, 5.5))
 
     for k, model_type in enumerate(MODELS):
 
@@ -208,12 +224,28 @@ def plot_temporal_drop():
     ax.set_ylabel("Macro-F1 Drop")
     ax.set_xlabel("Training → Test Period")
 
-    ax.set_title("Forward Temporal Performance Drop")
+    fig.suptitle("Forward Temporal Performance Drop")
 
-    ax.legend()
+    ax.legend(
+        loc="lower center",
+        bbox_to_anchor=(0.5, 1.02),
+        ncol=4,
+        frameon=False,
+        fontsize=9
+    )
+
     ax.grid(axis="y", alpha=0.3)
 
-    fig.tight_layout()
+    fig.text(
+        0.5, 0.02,
+        "Positive: performance degradation | "
+        "Negative: performance improvement",
+        ha="center",
+        fontsize=9,
+        color="dimgray"
+    )
+
+    fig.tight_layout(rect=[0, 0.07, 1, 0.92])
 
     save_figure(fig, "03_temporal_drop.png")
 
@@ -230,7 +262,7 @@ def plot_retraining_gap():
     x = np.arange(len(pairs))
     width = 0.18
 
-    fig, ax = plt.subplots(figsize=(9, 5))
+    fig, ax = plt.subplots(figsize=(9, 5.5))
 
     for k, model_type in enumerate(MODELS):
 
@@ -262,12 +294,28 @@ def plot_retraining_gap():
     ax.set_ylabel("Macro-F1 Gain from Retraining")
     ax.set_xlabel("Earlier Training → Target Period")
 
-    ax.set_title("Retraining Gap")
+    fig.suptitle("Retraining Gap")
 
-    ax.legend()
+    ax.legend(
+        loc="lower center",
+        bbox_to_anchor=(0.5, 1.02),
+        ncol=4,
+        frameon=False,
+        fontsize=9
+    )
+
     ax.grid(axis="y", alpha=0.3)
 
-    fig.tight_layout()
+    fig.text(
+        0.5, 0.02,
+        "Positive: retraining improves performance | "
+        "Negative: earlier model performs better",
+        ha="center",
+        fontsize=9,
+        color="dimgray"
+    )
+
+    fig.tight_layout(rect=[0, 0.07, 1, 0.92])
 
     save_figure(fig, "04_retraining_gap.png")
 
@@ -279,10 +327,9 @@ def plot_probability_distributions():
 
     fig, axes = plt.subplots(
         3, 3,
-        figsize=(13, 10),
+        figsize=(13, 10.5),
         sharex=True,
-        sharey=True,
-        constrained_layout=True
+        sharey=True
     )
 
     bins = np.linspace(0, 1, 21)
@@ -319,11 +366,12 @@ def plot_probability_distributions():
                 )
 
             ax.axvline(
-                1 / 3,
+                1 / config.NUM_CLASSES,
                 color="gray",
                 linestyle="--",
                 linewidth=1,
-                alpha=0.7
+                alpha=0.7,
+                label="Uniform prediction (1/3)"
             )
 
             ax.set_xlim(0, 1)
@@ -338,13 +386,24 @@ def plot_probability_distributions():
                 ax.set_ylabel("Probability Density")
 
             if i == 2:
-                ax.set_xlabel("Ground-truth Probability")
+                ax.set_xlabel("Probability Assigned to True Label")
 
-    axes[0, 0].legend(fontsize=8)
+    handles, labels = axes[0, 0].get_legend_handles_labels()
+
+    fig.legend(
+        handles,
+        labels,
+        loc="lower center",
+        ncol=4,
+        frameon=False,
+        fontsize=10
+    )
 
     fig.suptitle(
         "Ground-truth Probability Distributions Across Time"
     )
+
+    fig.tight_layout(rect=[0, 0.05, 1, 0.95])
 
     save_figure(fig, "05_probability_distributions.png")
 
@@ -444,10 +503,9 @@ def plot_training_curves():
 
         fig, axes = plt.subplots(
             3, 3,
-            figsize=(13, 10),
+            figsize=(13, 10.5),
             sharex=True,
-            sharey=True,
-            constrained_layout=True
+            sharey=True
         )
 
         for j, model_type in enumerate(neural_models):
@@ -493,7 +551,8 @@ def plot_training_curves():
                     color="gray",
                     linestyle="--",
                     linewidth=1,
-                    alpha=0.7
+                    alpha=0.7,
+                    label="Best validation F1 epoch"
                 )
 
                 ax.set_title(
@@ -512,9 +571,20 @@ def plot_training_curves():
                 if i == 2:
                     ax.set_xlabel("Epoch")
 
-        axes[0, 0].legend(fontsize=8)
+        handles, labels = axes[0, 0].get_legend_handles_labels()
+
+        fig.legend(
+            handles,
+            labels,
+            loc="lower center",
+            ncol=3,
+            frameon=False,
+            fontsize=10
+        )
 
         fig.suptitle(title)
+
+        fig.tight_layout(rect=[0, 0.05, 1, 0.95])
 
         save_figure(fig, filename)
 
