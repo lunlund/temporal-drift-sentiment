@@ -1,4 +1,4 @@
-"""Shared settings for the whole project (from the proposal)."""
+"""Shared settings for the whole project."""
 
 SEED = 42
 
