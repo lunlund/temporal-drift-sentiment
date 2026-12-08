@@ -89,5 +89,5 @@ python src/evaluate.py
 | Member | Responsibility |
 |---|---|
 | Lun Jing | TBD |
-| Ziyang Zhang | TBD |
+| Ziyang Zhang | Shared model architecture and training framework for RNN, LSTM, and GRU; LSTM implementation and training across P1, P2, and P3; LSTM cross-period evaluation |
 | Yikun Yang | TBD |
