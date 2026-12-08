@@ -4,7 +4,7 @@ Steps: stream -> keep rating/text/timestamp -> assign period + label
 -> filter 5-500 words -> reservoir sample per (period, label)
 -> dedupe -> sample PER_CLASS each -> save P1.csv, P2.csv, P3.csv, all_periods.csv
 
-Run from the repo root:  python src/prepare_data.py
+Run from the repo root: python -m src.prepare_data
 """
 
 import gzip
@@ -15,7 +15,7 @@ from datetime import datetime, timezone
 
 import pandas as pd
 
-import config
+from src import config
 
 POOL_SIZE = 3000  # candidates kept per group (> PER_CLASS so dedupe still leaves enough)
 

@@ -7,7 +7,7 @@ Outputs:
     results/baseline_predictions.csv
     results/baseline_probability_summary.csv
 
-Run from the repo root: python src/baseline.py
+Run from the repo root: python -m src.baseline
 """
 
 import os
