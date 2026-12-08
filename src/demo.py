@@ -165,13 +165,8 @@ def run_demo(model_type, period, texts):
             f"Positive: {result['prob_positive']:.4f}"
         )
 
-    os.makedirs(
-        config.RESULTS_DIR,
-        exist_ok=True
-    )
-
     output_path = os.path.join(
-        config.RESULTS_DIR,
+        config.DEMO_DIR,
         f"demo_{model_type}_{period}.csv"
     )
 

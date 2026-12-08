@@ -1,0 +1,4 @@
+model,train_period,text,predicted_label,prob_negative,prob_neutral,prob_positive
+lstm,P2,This movie was absolutely amazing. The acting and storyline were excellent.,positive,0.3177308142185211,0.15065811574459076,0.5316110253334045
+lstm,P2,"The movie was okay. Some scenes were interesting, but others were boring.",neutral,0.1441219449043274,0.847713053226471,0.008165008388459682
+lstm,P2,This was a terrible movie. The plot made no sense and the acting was disappointing.,negative,0.9288438558578491,0.06043232977390289,0.010723822750151157

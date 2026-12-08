@@ -28,7 +28,18 @@ LR = 1e-3
 EPOCHS = 8
 CLIP_NORM = 1.0
 
+# Results directories
 RESULTS_DIR = "results"
+
+MACRO_F1_DIR = os.path.join(RESULTS_DIR, "macro_f1")
+TEMPORAL_DROP_DIR = os.path.join(RESULTS_DIR, "temporal_drop")
+RETRAINING_GAP_DIR = os.path.join(RESULTS_DIR, "retraining_gap")
+CLASS_METRICS_DIR = os.path.join(RESULTS_DIR, "class_metrics")
+CONFUSION_DIR = os.path.join(RESULTS_DIR, "confusion_matrices")
+PREDICTIONS_DIR = os.path.join(RESULTS_DIR, "predictions")
+PROBABILITY_DIR = os.path.join(RESULTS_DIR, "probability")
+FIGURE_DIR = os.path.join(RESULTS_DIR, "figures")
+DEMO_DIR = os.path.join(RESULTS_DIR, "demo")
 
 # Device
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -37,6 +48,18 @@ DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 CHECKPOINT_DIR = "checkpoints"
 LOG_DIR = "logs"
 
-os.makedirs(RESULTS_DIR, exist_ok=True)
-os.makedirs(CHECKPOINT_DIR, exist_ok=True)
-os.makedirs(LOG_DIR, exist_ok=True)
+for directory in [
+    RESULTS_DIR,
+    MACRO_F1_DIR,
+    TEMPORAL_DROP_DIR,
+    RETRAINING_GAP_DIR,
+    CLASS_METRICS_DIR,
+    CONFUSION_DIR,
+    PREDICTIONS_DIR,
+    PROBABILITY_DIR,
+    FIGURE_DIR,
+    DEMO_DIR,
+    CHECKPOINT_DIR,
+    LOG_DIR,
+]:
+    os.makedirs(directory, exist_ok=True)

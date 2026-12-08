@@ -1,4 +1,4 @@
-"""Build 3x3 macro-F1 matrices, temporal drop, retraining gap; save to results/."""
+"""Build cross-period evaluation metrics and save them to categorized results directories."""
 
 import os
 import csv
@@ -153,7 +153,7 @@ def save_class_metrics(model_type, results):
     df = pd.DataFrame(rows)
 
     output_path = os.path.join(
-        config.RESULTS_DIR,
+        config.CLASS_METRICS_DIR,
         f"{model_type}_class_metrics.csv"
     )
 
@@ -183,7 +183,7 @@ def save_confusion_matrices(model_type, results):
             df.index.name = "Actual / Predicted"
 
             output_path = os.path.join(
-                config.RESULTS_DIR,
+                config.CONFUSION_DIR,
                 f"{model_type}_{train_period}_{test_period}_confusion.csv"
             )
 
@@ -228,7 +228,7 @@ def save_probability_results(model_type, results):
     predictions_df = pd.DataFrame(rows)
 
     predictions_path = os.path.join(
-        config.RESULTS_DIR,
+        config.PREDICTIONS_DIR,
         f"{model_type}_predictions.csv"
     )
 
@@ -249,7 +249,7 @@ def save_probability_results(model_type, results):
     ).reset_index()
 
     summary_path = os.path.join(
-        config.RESULTS_DIR,
+        config.PROBABILITY_DIR,
         f"{model_type}_probability_summary.csv"
     )
 
@@ -264,8 +264,6 @@ def run_evaluation(model_type):
     print("\n" + "=" * 60)
     print(f"Cross-period evaluation: {model_type.upper()}")
     print("=" * 60)
-
-    os.makedirs(config.RESULTS_DIR, exist_ok=True)
 
     periods = list(config.PERIODS.keys())
 
@@ -312,7 +310,7 @@ def run_evaluation(model_type):
             )
 
     matrix_path = os.path.join(
-        config.RESULTS_DIR,
+        config.MACRO_F1_DIR,
         f"{model_type}_macro_f1_matrix.csv"
     )
 
@@ -353,7 +351,7 @@ def run_evaluation(model_type):
                 )
 
     temporal_path = os.path.join(
-        config.RESULTS_DIR,
+        config.TEMPORAL_DROP_DIR,
         f"{model_type}_temporal_drop.csv"
     )
 
@@ -394,7 +392,7 @@ def run_evaluation(model_type):
     retraining_df = pd.DataFrame(retraining_rows)
 
     retraining_path = os.path.join(
-        config.RESULTS_DIR,
+        config.RETRAINING_GAP_DIR,
         f"{model_type}_retraining_gap.csv"
     )
 

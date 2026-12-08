@@ -33,7 +33,7 @@ PERIOD_COLORS = {
     "P3": "tab:green"
 }
 
-FIGURE_DIR = os.path.join(config.RESULTS_DIR, "figures")
+FIGURE_DIR = config.FIGURE_DIR
 
 
 def save_figure(fig, filename):
@@ -58,7 +58,7 @@ def load_f1_matrix(model_type):
     else:
         filename = f"{model_type}_macro_f1_matrix.csv"
 
-    path = os.path.join(config.RESULTS_DIR, filename)
+    path = os.path.join(config.MACRO_F1_DIR, filename)
 
     matrix = pd.read_csv(path, index_col=0)
 
@@ -337,7 +337,7 @@ def plot_probability_distributions():
     for j, model_type in enumerate(neural_models):
 
         path = os.path.join(
-            config.RESULTS_DIR,
+            config.PREDICTIONS_DIR,
             f"{model_type}_predictions.csv"
         )
 
@@ -420,7 +420,7 @@ def plot_mean_probability_heatmaps():
     for ax, model_type in zip(axes.flat, MODELS):
 
         path = os.path.join(
-            config.RESULTS_DIR,
+            config.PROBABILITY_DIR,
             f"{model_type}_probability_summary.csv"
         )
 

@@ -3,9 +3,9 @@
 Uses unigrams + bigrams so short negations like "not good" become one feature.
 
 Outputs:
-    results/baseline_f1.csv
-    results/baseline_predictions.csv
-    results/baseline_probability_summary.csv
+    results/macro_f1/baseline_f1.csv
+    results/predictions/baseline_predictions.csv
+    results/probability/baseline_probability_summary.csv
 
 Run from the repo root: python -m src.baseline
 """
@@ -77,15 +77,14 @@ def main():
     print("\nTF-IDF + LR macro-F1 (rows = train period, columns = test period):")
     print(matrix.round(3).to_string())
 
-    os.makedirs(config.RESULTS_DIR, exist_ok=True)
-    out = os.path.join(config.RESULTS_DIR, "baseline_f1.csv")
+    out = os.path.join(config.MACRO_F1_DIR, "baseline_f1.csv")
     matrix.round(4).to_csv(out)
     print(f"\nSaved to {out}")
-    
+
     # Save individual predictions
     predictions_df = pd.DataFrame(predictions)
     predictions_df.to_csv(
-        os.path.join(config.RESULTS_DIR, "baseline_predictions.csv"),
+        os.path.join(config.PREDICTIONS_DIR, "baseline_predictions.csv"),
         index=False,
     )
 
@@ -102,7 +101,7 @@ def main():
     ).reset_index()
 
     summary.to_csv(
-        os.path.join(config.RESULTS_DIR, "baseline_probability_summary.csv"),
+        os.path.join(config.PROBABILITY_DIR, "baseline_probability_summary.csv"),
         index=False,
     )
 
