@@ -1,7 +1,6 @@
-# Data (too large for git; regenerate with src/prepare_data.py)
+# Raw data (2.4 GB, not in git). Sampled CSVs in data/processed/ ARE committed.
 data/raw/*
-data/processed/*
-!data/**/.gitkeep
+!data/raw/.gitkeep
 
 # Model checkpoints
 *.pt

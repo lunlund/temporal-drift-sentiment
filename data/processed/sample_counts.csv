@@ -1,0 +1,10 @@
+period,label,eligible,unique_candidates,sampled
+P1,negative,137759,2994,500
+P1,neutral,91183,2992,500
+P1,positive,772821,3000,500
+P2,negative,953207,3000,500
+P2,neutral,707801,3000,500
+P2,positive,6988395,3000,500
+P3,negative,736152,3000,500
+P3,neutral,222755,2999,500
+P3,positive,2569187,2999,500

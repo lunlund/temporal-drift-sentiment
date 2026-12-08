@@ -19,7 +19,19 @@ How much does sentiment classification performance (macro-F1) decline as test re
 - **Split:** stratified 70 / 15 / 15 (train / val / test) inside each period; vocabulary from training data only
 - **Seed:** 42
 
-The raw file is **not** committed. Download `Movies_and_TV.jsonl.gz` into `data/raw/`, then run `src/prepare_data.py` to produce `P1.csv`, `P2.csv`, `P3.csv`, `all_periods.csv` in `data/processed/`.
+The sampled CSVs are **already in the repo** (`data/processed/`), so teammates can start from them directly:
+
+| File | Content |
+|---|---|
+| `P1.csv` / `P2.csv` / `P3.csv` | balanced sample for one period (columns: `period, year, rating, label, text`) |
+| `all_periods.csv` | the three files stacked together |
+| `sample_counts.csv` | eligible / unique / sampled counts for all 9 period × label groups |
+
+Only needed to rebuild them: download the raw file (2.4 GB, not committed) into `data/raw/` and run `python src/prepare_data.py`.
+
+```bash
+curl -L -o data/raw/Movies_and_TV.jsonl.gz https://mcauleylab.ucsd.edu/public_datasets/data/amazon_2023/raw/review_categories/Movies_and_TV.jsonl.gz
+```
 
 ## Models & Training
 
@@ -48,7 +60,7 @@ The raw file is **not** committed. Download `Movies_and_TV.jsonl.gz` into `data/
 ```
 ├── data/
 │   ├── raw/              # Movies_and_TV.jsonl.gz (not committed)
-│   └── processed/        # P1.csv, P2.csv, P3.csv, all_periods.csv
+│   └── processed/        # P1/P2/P3.csv, all_periods.csv, sample_counts.csv (committed)
 ├── notebooks/            # Colab notebook(s)
 ├── src/
 │   ├── config.py         # all shared settings in one place
@@ -66,7 +78,7 @@ The raw file is **not** committed. Download `Movies_and_TV.jsonl.gz` into `data/
 
 ```bash
 pip install -r requirements.txt
-python src/prepare_data.py
+# python src/prepare_data.py   # only if rebuilding the CSVs
 python src/baseline.py
 python src/train.py
 python src/evaluate.py
