@@ -1,4 +1,7 @@
 """Shared settings for the whole project (from the proposal)."""
+import os
+import torch
+
 
 SEED = 42
 
@@ -26,3 +29,14 @@ EPOCHS = 8
 CLIP_NORM = 1.0
 
 RESULTS_DIR = "results"
+
+# Device
+DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+# Output directories
+CHECKPOINT_DIR = "checkpoints"
+LOG_DIR = "logs"
+
+os.makedirs(RESULTS_DIR, exist_ok=True)
+os.makedirs(CHECKPOINT_DIR, exist_ok=True)
+os.makedirs(LOG_DIR, exist_ok=True)
