@@ -16,7 +16,7 @@ from sklearn.metrics import (
 
 from src import config
 from src.dataset import split_period, make_loader
-from src.models import RecurrentClassifier
+from src.model import RecurrentClassifier
 
 
 def evaluate_checkpoint(model_type, train_period, test_period):

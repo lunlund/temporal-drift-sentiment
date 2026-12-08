@@ -16,7 +16,7 @@ from sklearn.metrics import f1_score
 
 from src import config
 from src.dataset import get_period_loaders
-from src.models import RecurrentClassifier
+from src.model import RecurrentClassifier
 
 
 def set_seed(seed=config.SEED):
