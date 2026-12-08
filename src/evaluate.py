@@ -67,6 +67,7 @@ def evaluate_checkpoint(model_type, train_period, test_period):
 
     all_predictions = []
     all_labels = []
+    all_probabilities = []
 
     with torch.no_grad():
         for x, lengths, labels in test_loader:
@@ -75,7 +76,12 @@ def evaluate_checkpoint(model_type, train_period, test_period):
 
             logits = model(x, lengths)
 
+            probabilities = torch.softmax(logits, dim=1)
             predictions = torch.argmax(logits, dim=1)
+
+            all_probabilities.extend(
+                probabilities.cpu().tolist()
+            )
 
             all_predictions.extend(
                 predictions.cpu().tolist()
@@ -113,7 +119,10 @@ def evaluate_checkpoint(model_type, train_period, test_period):
         "recall": recall,
         "class_f1": class_f1,
         "support": support,
-        "confusion_matrix": cm
+        "confusion_matrix": cm,
+        "predictions": all_predictions,
+        "labels": all_labels,
+        "probabilities": all_probabilities
     }
 
 
@@ -179,6 +188,74 @@ def save_confusion_matrices(model_type, results):
             )
 
             df.to_csv(output_path)
+
+
+def save_probability_results(model_type, results):
+    """Save individual predictions and ground-truth probability statistics."""
+
+    rows = []
+
+    idx_to_label = {
+        idx: label for label, idx in config.LABELS.items()
+    }
+
+    for train_period in config.PERIODS:
+        for test_period in config.PERIODS:
+
+            result = results[(train_period, test_period)]
+
+            labels = result["labels"]
+            predictions = result["predictions"]
+            probabilities = result["probabilities"]
+
+            for i, true_label in enumerate(labels):
+
+                probs = probabilities[i]
+
+                rows.append({
+                    "train_period": train_period,
+                    "test_period": test_period,
+                    "sample_id": i,
+                    "true_label": idx_to_label[true_label],
+                    "predicted_label": idx_to_label[predictions[i]],
+                    "prob_negative": probs[config.LABELS["negative"]],
+                    "prob_neutral": probs[config.LABELS["neutral"]],
+                    "prob_positive": probs[config.LABELS["positive"]],
+                    "ground_truth_prob": probs[true_label]
+                })
+
+    # Save individual predictions
+    predictions_df = pd.DataFrame(rows)
+
+    predictions_path = os.path.join(
+        config.RESULTS_DIR,
+        f"{model_type}_predictions.csv"
+    )
+
+    predictions_df.to_csv(predictions_path, index=False)
+
+    print(f"Predictions saved: {predictions_path}")
+
+    # Calculate ground-truth probability statistics
+    summary = predictions_df.groupby(
+        ["train_period", "test_period"]
+    )["ground_truth_prob"].agg(
+        mean="mean",
+        median="median",
+        std="std",
+        mean_log_prob=lambda x: np.log(
+            np.clip(x, 1e-12, 1.0)
+        ).mean()
+    ).reset_index()
+
+    summary_path = os.path.join(
+        config.RESULTS_DIR,
+        f"{model_type}_probability_summary.csv"
+    )
+
+    summary.to_csv(summary_path, index=False)
+
+    print(f"Probability summary saved: {summary_path}")
 
 
 def run_evaluation(model_type):
@@ -334,6 +411,9 @@ def run_evaluation(model_type):
     save_class_metrics(model_type, results)
 
     save_confusion_matrices(model_type, results)
+
+    # Save predictions and ground-truth probability statistics
+    save_probability_results(model_type, results)
 
     print("\nEvaluation completed successfully.")
 
