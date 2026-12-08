@@ -15,18 +15,9 @@ import torch.nn as nn
 from sklearn.metrics import f1_score
 
 from src import config
+from src.utils import set_seed
 from src.dataset import get_period_loaders
 from src.model import RecurrentClassifier
-
-
-def set_seed(seed=config.SEED):
-    """Set random seeds for reproducibility."""
-    random.seed(seed)
-    np.random.seed(seed)
-    torch.manual_seed(seed)
-
-    if torch.cuda.is_available():
-        torch.cuda.manual_seed_all(seed)
 
 
 def train_one_epoch(model, loader, criterion, optimizer, device):

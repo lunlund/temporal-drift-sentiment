@@ -4,33 +4,14 @@ Run from the repository root: python -m src.main
 """
 
 import argparse
-import os
 import time
 
 from src import config
+from src.utils import check_data
 from src.baseline import main as run_baseline
 from src.train import train_experiment
 from src.evaluate import run_evaluation
 from src.visualize import main as run_visualization
-
-
-def check_data():
-    """Check whether the processed datasets are available."""
-
-    for period in config.PERIODS:
-
-        path = os.path.join(
-            config.PROCESSED_DIR,
-            f"{period}.csv"
-        )
-
-        if not os.path.isfile(path):
-            raise FileNotFoundError(
-                f"Processed dataset not found: {path}. "
-                "Run python -m src.prepare_data first."
-            )
-
-    print("All processed datasets are available.")
 
 
 def main():
