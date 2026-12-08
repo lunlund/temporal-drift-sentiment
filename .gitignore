@@ -1,0 +1,20 @@
+# Data (too large for git; regenerate with src/prepare_data.py)
+data/raw/*
+data/processed/*
+!data/**/.gitkeep
+
+# Model checkpoints
+*.pt
+*.pth
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
