@@ -5,6 +5,7 @@ data/raw/*
 # Model checkpoints
 *.pt
 *.pth
+!checkpoints/*.pt
 
 # Python
 __pycache__/

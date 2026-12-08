@@ -1,33 +1,35 @@
+
 """Tokenizer, vocabulary (train split only), 70/15/15 split, DataLoaders."""
 
 import os
 import re
-
 from collections import Counter
 
-import torch
-from torch.utils.data import TensorDataset, DataLoader
-
 import pandas as pd
+import torch
+from torch.utils.data import Dataset, DataLoader
 from sklearn.model_selection import train_test_split
 
-import config
+from src import config
 
-# Special tokens for padding and unknown words
+# Special tokens
 PAD_TOKEN = "<PAD>"
 UNK_TOKEN = "<UNK>"
+
 PAD_IDX = 0
 UNK_IDX = 1
 
+
 def load_period(period):
-    return pd.read_csv(os.path.join(config.PROCESSED_DIR, f"{period}.csv"))
+    """Load one temporal period from its processed CSV file."""
+    return pd.read_csv(
+        os.path.join(config.PROCESSED_DIR, f"{period}.csv")
+    )
 
 
 def split_period(period):
-    """Stratified 70/15/15 train/val/test split of one period (seed 42).
+    """Stratified train/val/test split shared by all models."""
 
-    Shared by the baseline and the neural models so every model sees the same split.
-    """
     df = load_period(period)
     _, val_ratio, test_ratio = config.SPLIT
 
@@ -44,76 +46,133 @@ def split_period(period):
         stratify=rest["label"],
         random_state=config.SEED
     )
-    return train.reset_index(drop=True), val.reset_index(drop=True), test.reset_index(drop=True)
+
+    return (
+        train.reset_index(drop=True),
+        val.reset_index(drop=True),
+        test.reset_index(drop=True)
+    )
 
 
 def tokenize(text):
     """Convert text to lowercase tokens and truncate to MAX_LEN."""
-    text = text.lower().replace("’", "'")
+    text = str(text).lower().replace("’", "'")
     tokens = re.findall(r"[^\W_]+(?:'[^\W_]+)*", text)
     return tokens[:config.MAX_LEN]
 
 
-def build_vocab(texts):
-    """Build a vocabulary using training texts only."""
+def build_vocab(train_texts):
+    """Build vocabulary using training texts only."""
+
     counter = Counter()
 
-    for text in texts:
+    for text in train_texts:
         counter.update(tokenize(text))
 
     vocab = {
         PAD_TOKEN: PAD_IDX,
-        UNK_TOKEN: UNK_IDX,
+        UNK_TOKEN: UNK_IDX
     }
 
-    for token, _ in counter.most_common():
-        vocab[token] = len(vocab)
+    for word, _ in counter.most_common():
+        if word not in vocab:
+            vocab[word] = len(vocab)
 
     return vocab
 
 
-def encode(text, vocab):
-    """Convert text to token IDs and pad to MAX_LEN."""
+def encode_and_pad(text, vocab, max_len=None):
+    """Convert text into token IDs and pad/truncate to max_len."""
+
+    if max_len is None:
+        max_len = config.MAX_LEN
+
     tokens = tokenize(text)
 
-    ids = [
+    token_ids = [
         vocab.get(token, UNK_IDX)
         for token in tokens
     ]
 
-    # Keep at least one token for empty sequences
-    if not ids:
-        ids = [UNK_IDX]
+    token_ids = token_ids[:max_len]
 
-    length = len(ids)
+    # Keep at least one token for empty sequences.
+    if not token_ids:
+        token_ids = [UNK_IDX]
 
-    # Pad sequences to a fixed length
-    ids += [PAD_IDX] * (config.MAX_LEN - length)
+    # Keep original sequence length before padding.
+    length = len(token_ids)
 
-    return ids, length
+    token_ids += [PAD_IDX] * (max_len - length)
+
+    return token_ids, length
 
 
-def make_loader(df, vocab, shuffle=False):
-    """Create a DataLoader for a given dataset and vocabulary."""
-    sequences = []
-    lengths = []
+class ReviewDataset(Dataset):
+    """PyTorch Dataset for movie and TV reviews."""
 
-    for text in df["text"]:
-        ids, length = encode(text, vocab)
-        sequences.append(ids)
-        lengths.append(length)
+    def __init__(self, dataframe, vocab):
+        self.texts = dataframe["text"].fillna("").tolist()
+        self.labels = [
+            config.LABELS[label]
+            for label in dataframe["label"].tolist()
+        ]
 
-    # Convert sentiment labels to integer class IDs
-    labels = df["label"].map(config.LABELS).tolist()
+        self.vocab = vocab
 
-    dataset = TensorDataset(
-        torch.tensor(sequences, dtype=torch.long),
-        torch.tensor(lengths, dtype=torch.long),
-        torch.tensor(labels, dtype=torch.long),
-    )
+    def __len__(self):
+        return len(self.labels)
+
+    def __getitem__(self, index):
+        token_ids, length = encode_and_pad(
+            self.texts[index],
+            self.vocab
+        )
+
+        return (
+            torch.tensor(token_ids, dtype=torch.long),
+            torch.tensor(length, dtype=torch.long),
+            torch.tensor(self.labels[index], dtype=torch.long)
+        )
+
+
+def make_loader(dataframe, vocab, shuffle=False):
+    """Create a PyTorch DataLoader."""
+
+    dataset = ReviewDataset(dataframe, vocab)
+
+    generator = torch.Generator()
+    generator.manual_seed(config.SEED)
 
     return DataLoader(
         dataset,
         batch_size=config.BATCH_SIZE,
         shuffle=shuffle,
+        generator=generator if shuffle else None
     )
+
+
+def get_period_loaders(period):
+    """
+    Create train, validation and test loaders for one period.
+
+    Vocabulary is built using training texts only.
+    """
+
+    train_df, val_df, test_df = split_period(period)
+
+    vocab = build_vocab(train_df["text"].fillna("").tolist())
+
+    train_loader = make_loader(
+        train_df, vocab, shuffle=True
+    )
+
+    val_loader = make_loader(
+        val_df, vocab, shuffle=False
+    )
+
+    test_loader = make_loader(
+        test_df, vocab, shuffle=False
+    )
+
+    return train_loader, val_loader, test_loader, vocab

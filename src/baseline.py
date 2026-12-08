@@ -18,8 +18,8 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import f1_score
 from sklearn.pipeline import make_pipeline
 
-import config
-from dataset import split_period, tokenize
+from src import config
+from src.dataset import split_period, tokenize
 
 
 def main():
