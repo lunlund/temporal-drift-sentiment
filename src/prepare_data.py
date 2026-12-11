@@ -17,7 +17,7 @@ import pandas as pd
 
 from src import config
 
-POOL_SIZE = 3000  # candidates kept per group (> PER_CLASS so dedupe still leaves enough)
+POOL_SIZE = 30000  # candidates kept per group (> PER_CLASS so dedupe still leaves enough)
 
 
 def year_to_period(year):

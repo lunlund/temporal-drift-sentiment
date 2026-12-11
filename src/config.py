@@ -10,7 +10,7 @@ RAW_FILE = "data/raw/Movies_and_TV.jsonl.gz"
 PROCESSED_DIR = "data/processed"
 PERIODS = {"P1": (2005, 2011), "P2": (2012, 2017), "P3": (2018, 2023)}
 LABELS = {"negative": 0, "neutral": 1, "positive": 2}  # 1-2 / 3 / 4-5 stars
-PER_CLASS = 500
+PER_CLASS = 15000
 MIN_WORDS, MAX_WORDS = 5, 500
 SPLIT = (0.70, 0.15, 0.15)
 
