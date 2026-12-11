@@ -18,6 +18,7 @@ from src import config
 from src.utils import set_seed
 from src.dataset import get_period_loaders
 from src.model import RecurrentClassifier
+from src.embeddings import build_embedding_matrix
 
 
 def train_one_epoch(model, loader, criterion, optimizer, device):
@@ -129,10 +130,16 @@ def train_experiment(model_type, period):
     print(f"Test samples: {len(test_loader.dataset)}")
     print(f"Device: {device}")
 
+    # Pretrained embeddings (GloVe) aligned with this period's vocabulary
+    pretrained_weights = None
+    if config.PRETRAINED_EMBEDDING:
+        pretrained_weights = build_embedding_matrix(vocab)
+
     # Initialize model
     model = RecurrentClassifier(
         vocab_size=len(vocab),
-        model_type=model_type
+        model_type=model_type,
+        pretrained_weights=pretrained_weights
     ).to(device)
 
     criterion = nn.CrossEntropyLoss()

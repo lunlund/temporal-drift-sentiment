@@ -16,7 +16,11 @@ SPLIT = (0.70, 0.15, 0.15)
 
 # Model
 MAX_LEN = 256
-EMBED_DIM = 128
+EMBED_DIM = 100  # must match the pretrained vectors (GloVe 100d); was 128 with random init
+
+# Pretrained word embeddings (set to None to go back to random initialization)
+PRETRAINED_EMBEDDING = "glove-wiki-gigaword-100"  # gensim-data name, ~128 MB download
+FREEZE_EMBEDDING = False  # False = fine-tune the GloVe vectors during training
 HIDDEN_DIM = 128
 NUM_CLASSES = 3
 DROPOUT = 0.3

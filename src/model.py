@@ -9,7 +9,7 @@ from src import config
 
 
 class RecurrentClassifier(nn.Module):
-    def __init__(self, vocab_size, model_type="lstm"):
+    def __init__(self, vocab_size, model_type="lstm", pretrained_weights=None):
         super().__init__()
 
         model_type = model_type.lower()
@@ -22,12 +22,19 @@ class RecurrentClassifier(nn.Module):
 
         self.model_type = model_type
 
-        # Word embedding layer
-        self.embedding = nn.Embedding(
-            num_embeddings=vocab_size,
-            embedding_dim=config.EMBED_DIM,
-            padding_idx=0
-        )
+        # Word embedding layer: pretrained (e.g. GloVe) if weights are given, else random
+        if pretrained_weights is not None:
+            self.embedding = nn.Embedding.from_pretrained(
+                pretrained_weights,
+                freeze=config.FREEZE_EMBEDDING,
+                padding_idx=0
+            )
+        else:
+            self.embedding = nn.Embedding(
+                num_embeddings=vocab_size,
+                embedding_dim=config.EMBED_DIM,
+                padding_idx=0
+            )
 
         # Select recurrent layer
         if model_type == "rnn":
