@@ -1,6 +1,7 @@
 """Run sentiment classification using a pretrained model.
 
-Run from the repository root: python -m src.demo --model lstm --period P3
+Run: python demo/demo.py --model lstm --period P3
+(or from the repository root: python -m src.demo --model lstm --period P3)
 """
 
 import argparse
@@ -125,6 +126,7 @@ def run_demo(model_type, period, texts):
 
     print(f"Model: {model_type.upper()}")
     print(f"Training period: {period}")
+    print(f"Data setting: {config.DATASET} ({config.PER_CLASS} reviews per class per period)")
     print(f"Device: {config.DEVICE}")
 
     results = []
@@ -163,9 +165,13 @@ def run_demo(model_type, period, texts):
             f"Positive: {result['prob_positive']:.4f}"
         )
 
+    # Demo outputs always go to results/demo/, for both data settings.
+    output_dir = os.path.join("results", "demo")
+    os.makedirs(output_dir, exist_ok=True)
+
     output_path = os.path.join(
-        config.DEMO_DIR,
-        f"demo_{model_type}_{period}.csv"
+        output_dir,
+        f"demo_{model_type}_{period}_{config.DATASET}.csv"
     )
 
     pd.DataFrame(results).to_csv(

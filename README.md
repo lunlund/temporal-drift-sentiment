@@ -4,6 +4,16 @@
 
 EEP 596C Final Project — Lun Jing · Ziyang Zhang · Yikun Yang
 
+## Project Overview
+
+Sentiment classifiers are trained on reviews from one point in time, but language keeps changing: new slang, new platforms, new ways of praising or complaining. This project measures **how well recurrent sentiment models "age"**. We train vanilla RNN, LSTM and GRU classifiers (plus a TF-IDF + Logistic Regression baseline) on Amazon Movies & TV reviews from three time periods (2005–2011, 2012–2017, 2018–2023), test every model on every period, and quantify the performance drop caused by temporal drift. We also repeat the whole experiment with a small (500/class) and a large (15,000/class) sample to see how data size changes the picture.
+
+**Goals:**
+1. Measure the cross-period Macro-F1 of each model (3 × 3 train/test matrix).
+2. Compare how much RNN, LSTM and GRU degrade on newer or older reviews.
+3. Quantify how much retraining on recent data recovers.
+4. Compare the results between small and large training data.
+
 ## Research Question
 
 How much does sentiment classification performance (macro-F1) decline as test reviews move further in time from the training period, and does this decline differ across vanilla RNN, LSTM, and GRU?
@@ -17,7 +27,7 @@ We run the **same pipeline twice** to compare how dataset size affects the model
 | `small` | 500 | 1,500 | `data/processed_small/` | `checkpoints/` | `results/` |
 | `large` (default) | 15,000 | 45,000 | `data/processed/` | `checkpoints_more_data/` | `results_more_data/` |
 
-Choose the setting with `--data small` or `--data large` (default) in `src.main`, `src.demo` and `src.prepare_data`. Both result folders have exactly the same structure.
+Choose the setting with `--data small` or `--data large` (default) in `src.main`, `demo/demo.py` and `src.prepare_data`. Both result folders have exactly the same structure.
 
 **Same-period Macro-F1 (train and test on the same period, averaged over P1/P2/P3):**
 
@@ -95,6 +105,7 @@ Each pretrained model is evaluated on all three period test sets, resulting in *
 ├── checkpoints_more_data/    # Pretrained checkpoints, large data
 ├── logs/                     # Training and validation metrics, small data
 ├── demo/
+│   ├── demo.py               # Demo script (python demo/demo.py)
 │   └── sample_reviews.txt    # Demo input reviews (one per line)
 ├── src/
 │   ├── config.py             # Hyperparameters, paths, small/large dataset settings
@@ -105,20 +116,20 @@ Each pretrained model is evaluated on all three period test sets, resulting in *
 │   ├── train.py              # Neural model training
 │   ├── evaluate.py           # Cross-period evaluation and probability analysis
 │   ├── visualize.py          # Experimental result visualization
-│   ├── demo.py               # Pretrained model inference demo
+│   ├── demo.py               # Demo logic: load checkpoint, predict, save CSV
 │   ├── utils.py              # Shared utility functions
 │   └── main.py               # Unified experiment pipeline
 ├── results/
 │   ├── class_metrics/        # Per-class precision, recall, and F1
 │   ├── confusion_matrices/   # Cross-period confusion matrices
-│   ├── demo/                 # Pretrained model inference results
+│   ├── demo/                 # Demo predictions (both data settings)
 │   ├── figures/              # Generated experimental figures
 │   ├── macro_f1/             # Cross-period Macro-F1 matrices
 │   ├── predictions/          # Individual predictions and probabilities
 │   ├── probability/          # Ground-truth probability statistics
 │   ├── retraining_gap/       # Performance gains from retraining
 │   └── temporal_drop/        # Cross-period performance drops
-├── results_more_data/        # Same structure as results/, large data (+ logs/)
+├── results_more_data/        # Same structure as results/ for the large data (+ logs/)
 ├── requirements.txt
 └── README.md
 ```
@@ -127,12 +138,22 @@ Each pretrained model is evaluated on all three period test sets, resulting in *
 
 ### Installation
 
-Run the following commands from the repository root:
+Requires **Python 3.9+** (tested with Python 3.9.20). A CPU is enough; a CUDA GPU is used automatically if available.
 
 ```bash
+# 1. Clone the repository (processed data and all pretrained checkpoints are included)
+git clone https://github.com/lunlund/temporal-drift-sentiment.git
+cd temporal-drift-sentiment
+
+# 2. Create and activate a virtual environment
 python -m venv .venv
 source .venv/bin/activate
+
+# 3. Install the dependencies
 pip install -r requirements.txt
+
+# 4. Run the demo
+python demo/demo.py
 ```
 
 For Windows, activate the virtual environment using `.venv\Scripts\activate`.
@@ -212,16 +233,16 @@ model.eval()
 
 ## Demo
 
-`src/demo.py` loads a pretrained model, classifies the reviews in `demo/sample_reviews.txt` (one review per line) and saves the predictions to the `demo/` subfolder of the results folder. No training is needed.
+`demo/demo.py` loads a pretrained checkpoint, classifies the sample reviews in `demo/sample_reviews.txt` (one review per line), prints the predictions and saves them to `results/demo/`. No training or data download is needed, and it works from any working directory.
 
 ### Sample Reviews
 
 ```bash
-python -m src.demo --model lstm --period P2                # large-data model
-python -m src.demo --model lstm --period P2 --data small   # small-data model
+python demo/demo.py --model lstm --period P2                # large-data model (default)
+python demo/demo.py --model lstm --period P2 --data small   # small-data model
 ```
 
-Expected output (large-data LSTM trained on P2), saved to `results_more_data/demo/demo_lstm_P2.csv`:
+Expected output (large-data LSTM trained on P2), saved to `results/demo/demo_lstm_P2_large.csv`:
 
 | Sample review | Predicted sentiment | Negative | Neutral | Positive |
 |---|---|---:|---:|---:|
@@ -229,7 +250,7 @@ Expected output (large-data LSTM trained on P2), saved to `results_more_data/dem
 | The movie was okay. Some scenes were interesting, but others were boring. | neutral | 0.1502 | 0.8452 | 0.0046 |
 | This was a terrible movie. The plot made no sense and the acting was disappointing. | negative | 0.9920 | 0.0079 | 0.0001 |
 
-Expected output (small-data LSTM trained on P2), saved to `results/demo/demo_lstm_P2.csv`:
+Expected output (small-data LSTM trained on P2), saved to `results/demo/demo_lstm_P2_small.csv`:
 
 | Sample review | Predicted sentiment | Negative | Neutral | Positive |
 |---|---|---:|---:|---:|
@@ -237,19 +258,36 @@ Expected output (small-data LSTM trained on P2), saved to `results/demo/demo_lst
 | The movie was okay. Some scenes were interesting, but others were boring. | neutral | 0.1441 | 0.8477 | 0.0082 |
 | This was a terrible movie. The plot made no sense and the acting was disappointing. | negative | 0.9288 | 0.0604 | 0.0107 |
 
-The console also prints each review with its predicted label and the three class probabilities.
+The console prints each review with its predicted label and the three class probabilities, e.g.:
 
-### Custom Review
+```
+Model: LSTM
+Training period: P2
+Data setting: large (15000 reviews per class per period)
+
+Review 1:
+This movie was absolutely amazing. The acting and storyline were excellent.
+Predicted sentiment: positive
+Negative: 0.0107
+Neutral:  0.0237
+Positive: 0.9655
+...
+Demo results saved: results/demo/demo_lstm_P2_large.csv
+```
+
+The model trained on more data is clearly more confident on the clearly positive and negative reviews.
+
+### Custom Input
 
 ```bash
-python -m src.demo --model lstm --period P2 \
-    --text "The acting was excellent, but the story was predictable."
+python demo/demo.py --text "The acting was excellent, but the story was predictable."
+python demo/demo.py --file my_reviews.txt     # one review per line
 ```
 
 ### Available Options
 
 ```bash
-python -m src.demo --help
+python demo/demo.py --help
 ```
 
 - `--model`: `rnn`, `lstm`, or `gru` (default: `lstm`)
@@ -258,7 +296,7 @@ python -m src.demo --help
 - `--text`: a single custom review
 - `--file`: a text file with one review per line (default: `demo/sample_reviews.txt`)
 
-Running the demo again with the same model, period and data overwrites the corresponding CSV file.
+Output file: `results/demo/demo_<model>_<period>_<data>.csv` (overwritten when the same options are run again).
 
 ## Acknowledgments
 

@@ -3,28 +3,28 @@
 import os
 import torch
 
-SEED = 42
+SEED = 42          # fixed seed: sampling, splits and training are reproducible
 
 # Data
 RAW_FILE = "data/raw/Movies_and_TV.jsonl.gz"
 PERIODS = {"P1": (2005, 2011), "P2": (2012, 2017), "P3": (2018, 2023)}
 LABELS = {"negative": 0, "neutral": 1, "positive": 2}  # 1-2 / 3 / 4-5 stars
 MIN_WORDS, MAX_WORDS = 5, 500
-SPLIT = (0.70, 0.15, 0.15)
+SPLIT = (0.70, 0.15, 0.15)  # stratified train / val / test split within each period
 
 # Model
-MAX_LEN = 256
-EMBED_DIM = 128
-HIDDEN_DIM = 128
-NUM_CLASSES = 3
-DROPOUT = 0.3
+MAX_LEN = 256      # reviews are truncated / padded to 256 tokens
+EMBED_DIM = 128    # word embedding size (trained from scratch)
+HIDDEN_DIM = 128   # hidden size of the single recurrent layer
+NUM_CLASSES = 3    # negative / neutral / positive
+DROPOUT = 0.3      # dropout before the final linear layer
 MODEL_TYPES = ["rnn", "lstm", "gru"]
 
 # Training
 BATCH_SIZE = 64
-LR = 1e-3
-EPOCHS = 8
-CLIP_NORM = 1.0
+LR = 1e-3          # Adam learning rate
+EPOCHS = 8         # the epoch with the best validation macro-F1 is kept
+CLIP_NORM = 1.0    # gradient clipping (stabilizes RNN training)
 
 # Device
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -60,7 +60,7 @@ def set_dataset(name):
     global DATASET, PER_CLASS, POOL_SIZE, PROCESSED_DIR, RESULTS_DIR
     global CHECKPOINT_DIR, LOG_DIR, MACRO_F1_DIR, TEMPORAL_DROP_DIR
     global RETRAINING_GAP_DIR, CLASS_METRICS_DIR, CONFUSION_DIR
-    global PREDICTIONS_DIR, PROBABILITY_DIR, FIGURE_DIR, DEMO_DIR
+    global PREDICTIONS_DIR, PROBABILITY_DIR, FIGURE_DIR
 
     d = DATASETS[name]
     DATASET = name
@@ -79,12 +79,11 @@ def set_dataset(name):
     PREDICTIONS_DIR = os.path.join(RESULTS_DIR, "predictions")
     PROBABILITY_DIR = os.path.join(RESULTS_DIR, "probability")
     FIGURE_DIR = os.path.join(RESULTS_DIR, "figures")
-    DEMO_DIR = os.path.join(RESULTS_DIR, "demo")
 
     for directory in [
         RESULTS_DIR, MACRO_F1_DIR, TEMPORAL_DROP_DIR, RETRAINING_GAP_DIR,
         CLASS_METRICS_DIR, CONFUSION_DIR, PREDICTIONS_DIR, PROBABILITY_DIR,
-        FIGURE_DIR, DEMO_DIR, CHECKPOINT_DIR, LOG_DIR,
+        FIGURE_DIR, CHECKPOINT_DIR, LOG_DIR,
     ]:
         os.makedirs(directory, exist_ok=True)
 
