@@ -59,7 +59,7 @@ The sampled CSVs are **already in the repo** (`data/processed/` for large, `data
 | `all_periods.csv` | the three files stacked together |
 | `sample_counts.csv` | eligible / unique / sampled counts for all 9 period × label groups |
 
-Only needed to rebuild them: download the raw file (2.4 GB, not committed) into `data/raw/` and run `python -m src.prepare_data --data large` (or `--data small`).
+Only needed to rebuild them (see [`data/raw/README.md`](data/raw/README.md)): download the raw file (2.4 GB, not committed) into `data/raw/` and run `python -m src.prepare_data --data large` (or `--data small`).
 
 ```bash
 curl -L -o data/raw/Movies_and_TV.jsonl.gz https://mcauleylab.ucsd.edu/public_datasets/data/amazon_2023/raw/review_categories/Movies_and_TV.jsonl.gz
@@ -98,7 +98,8 @@ Each pretrained model is evaluated on all three period test sets, resulting in *
 
 ```
 ├── data/
-│   ├── raw/                  # Raw dataset (download link above, not committed)
+│   ├── raw/
+│   │   └── README.md         # Dataset description and download link (raw file not committed)
 │   ├── processed/            # Large sample: 15,000 reviews per class per period
 │   └── processed_small/      # Small sample: 500 reviews per class per period
 ├── checkpoints/              # Pretrained checkpoints, small data

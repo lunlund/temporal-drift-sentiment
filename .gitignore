@@ -1,6 +1,6 @@
 # Raw data (2.4 GB, not in git). Sampled CSVs in data/processed/ ARE committed.
 data/raw/*
-!data/raw/.gitkeep
+!data/raw/README.md
 
 # Model checkpoints
 *.pt
