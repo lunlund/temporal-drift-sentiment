@@ -46,7 +46,16 @@ def main():
         help="Select a training period."
     )
 
+    parser.add_argument(
+        "--data",
+        choices=list(config.DATASETS.keys()),
+        default=config.DEFAULT_DATASET,
+        help="Dataset size: small (500/class) or large (15,000/class). "
+             f"Default: {config.DEFAULT_DATASET}."
+    )
+
     args = parser.parse_args()
+    config.set_dataset(args.data)
 
     if args.model and args.stage not in ["train", "evaluate"]:
         parser.error(
@@ -77,6 +86,8 @@ def main():
     print("=" * 60)
 
     print(f"Stage: {args.stage}")
+    print(f"Dataset: {args.data} ({config.PER_CLASS} reviews per class per period)")
+    print(f"Outputs: {config.RESULTS_DIR}/, {config.CHECKPOINT_DIR}/")
     print(f"Device: {config.DEVICE}")
     print(f"Random seed: {config.SEED}")
 

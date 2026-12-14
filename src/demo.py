@@ -14,16 +14,14 @@ from src.dataset import encode_and_pad
 from src.model import RecurrentClassifier
 
 
-SAMPLE_REVIEWS = [
-    "This movie was absolutely amazing. "
-    "The acting and storyline were excellent.",
+SAMPLE_FILE = "demo/sample_reviews.txt"  # one review per line
 
-    "The movie was okay. "
-    "Some scenes were interesting, but others were boring.",
 
-    "This was a terrible movie. "
-    "The plot made no sense and the acting was disappointing."
-]
+def load_sample_reviews(path=SAMPLE_FILE):
+    """Read the demo input reviews (one per line, blank lines ignored)."""
+
+    with open(path, encoding="utf-8") as f:
+        return [line.strip() for line in f if line.strip()]
 
 
 def load_model(model_type, period):
@@ -203,10 +201,26 @@ def main():
         "--text",
         type=str,
         default=None,
-        help="Custom review text. Default: sample reviews."
+        help="Custom review text. Default: reviews in demo/sample_reviews.txt."
+    )
+
+    parser.add_argument(
+        "--file",
+        type=str,
+        default=SAMPLE_FILE,
+        help=f"Text file with one review per line. Default: {SAMPLE_FILE}."
+    )
+
+    parser.add_argument(
+        "--data",
+        choices=list(config.DATASETS.keys()),
+        default=config.DEFAULT_DATASET,
+        help="Dataset size: small (500/class) or large (15,000/class). "
+             f"Default: {config.DEFAULT_DATASET}."
     )
 
     args = parser.parse_args()
+    config.set_dataset(args.data)
 
     if args.text is not None and not args.text.strip():
         parser.error("--text must not be empty.")
@@ -214,7 +228,7 @@ def main():
     texts = (
         [args.text]
         if args.text is not None
-        else SAMPLE_REVIEWS
+        else load_sample_reviews(args.file)
     )
 
     run_demo(

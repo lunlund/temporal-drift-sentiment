@@ -218,7 +218,6 @@ def train_experiment(model_type, period):
                         "period": period,
                         "epoch": epoch,
                         "model_state_dict": model.state_dict(),
-                        "optimizer_state_dict": optimizer.state_dict(),
                         "vocab": vocab,
                         "val_macro_f1": best_val_f1,
                     },

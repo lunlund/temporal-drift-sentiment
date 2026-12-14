@@ -33,15 +33,12 @@ PERIOD_COLORS = {
     "P3": "tab:green"
 }
 
-FIGURE_DIR = config.FIGURE_DIR
-
-
 def save_figure(fig, filename):
     """Save a figure and release its memory."""
 
-    os.makedirs(FIGURE_DIR, exist_ok=True)
+    os.makedirs(config.FIGURE_DIR, exist_ok=True)
 
-    path = os.path.join(FIGURE_DIR, filename)
+    path = os.path.join(config.FIGURE_DIR, filename)
 
     fig.savefig(path, dpi=300, bbox_inches="tight")
 

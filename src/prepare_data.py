@@ -4,9 +4,10 @@ Steps: stream -> keep rating/text/timestamp -> assign period + label
 -> filter 5-500 words -> reservoir sample per (period, label)
 -> dedupe -> sample PER_CLASS each -> save P1.csv, P2.csv, P3.csv, all_periods.csv
 
-Run from the repo root: python -m src.prepare_data
+Run from the repo root: python -m src.prepare_data --data large|small
 """
 
+import argparse
 import gzip
 import json
 import os
@@ -16,9 +17,6 @@ from datetime import datetime, timezone
 import pandas as pd
 
 from src import config
-
-POOL_SIZE = 30000  # candidates kept per group (> PER_CLASS so dedupe still leaves enough)
-
 
 def year_to_period(year):
     for name, (start, end) in config.PERIODS.items():
@@ -63,11 +61,11 @@ def stream_and_sample():
             row = {"period": period, "year": year, "rating": int(r["rating"]),
                    "label": key[1], "text": text}
             seen[key] += 1
-            if len(pools[key]) < POOL_SIZE:
+            if len(pools[key]) < config.POOL_SIZE:
                 pools[key].append(row)
             else:
                 j = rng.randrange(seen[key])
-                if j < POOL_SIZE:
+                if j < config.POOL_SIZE:
                     pools[key][j] = row
     return pools, seen
 
@@ -100,4 +98,14 @@ def main():
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Build the balanced period CSVs")
+    parser.add_argument(
+        "--data",
+        choices=list(config.DATASETS.keys()),
+        default=config.DEFAULT_DATASET,
+        help="Dataset size: small (500/class) or large (15,000/class). "
+             f"Default: {config.DEFAULT_DATASET}."
+    )
+
+    config.set_dataset(parser.parse_args().data)
     main()

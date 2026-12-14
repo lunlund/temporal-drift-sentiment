@@ -6,6 +6,7 @@ data/raw/*
 *.pt
 *.pth
 !checkpoints/*.pt
+!checkpoints_more_data/*.pt
 
 # Python
 __pycache__/
