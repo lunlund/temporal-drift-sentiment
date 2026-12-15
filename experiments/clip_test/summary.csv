@@ -1,0 +1,4 @@
+model,period,clip_norm,best_epoch,val_macro_f1
+gru,P2,1.0,4,0.7117
+gru,P2,5.0,4,0.7124
+gru,P2,none,4,0.713

@@ -7,6 +7,7 @@ data/raw/*
 *.pth
 !checkpoints/*.pt
 !checkpoints_more_data/*.pt
+experiments/clip_test/*/checkpoints/
 
 # Python
 __pycache__/

@@ -38,7 +38,7 @@ Choose the setting with `--data small` or `--data large` (default) in `src.main`
 | LSTM | 0.517 | 0.675 |
 | GRU | 0.468 | 0.692 |
 
-With 30× more data, all recurrent models improve by 0.16–0.24 Macro-F1 and get close to the baseline. The temporal-drift pattern (best score on the training period, larger drops for older training data) is much clearer with the large data.
+With 30× more data, all recurrent models improve by 0.16–0.24 Macro-F1 and get close to the baseline. With the large data, the recurrent models are more stable and the cross-period comparisons are easier to interpret. Temporal drift is modest, with a gap of 0.014 to 0.043 macro-F1 between the best and worst training period on each fixed test set.
 
 ## Data
 
@@ -84,6 +84,18 @@ curl -L -o data/raw/Movies_and_TV.jsonl.gz https://mcauleylab.ucsd.edu/public_da
 
 Each pretrained model is evaluated on all three period test sets, resulting in **27 neural cross-period evaluations**. The TF-IDF + Logistic Regression baseline provides 9 additional evaluations.
 
+### Supplementary: Gradient Clipping Check
+
+The main results use a fixed gradient clipping norm of 1.0. As a small supplementary check, all three recurrent models were trained on P2 with clip norm 1.0, 5.0 and no clipping (single seed, validation macro-F1):
+
+| Model | Clip 1.0 | Clip 5.0 | No clipping |
+|-------|----------|----------|-------------|
+| RNN   | 0.674    | 0.658    | 0.608       |
+| LSTM  | 0.700    | 0.700    | 0.700       |
+| GRU   | 0.712    | 0.712    | 0.713       |
+
+LSTM and GRU were essentially unchanged. The vanilla RNN got worse as clipping was loosened, and its training became unstable without clipping. This suggests that a clip norm of 1.0 is not limiting model performance. The check covers one period and one seed, and larger clip values only, so it is not part of the main results. Run with python experiments/clip_test.py. Outputs are saved to experiments/clip_test/ and do not overwrite the main results.
+
 ## Evaluation
 
 - **Macro-F1** in a 3 × 3 matrix per model (rows = train period, columns = test period)
@@ -108,6 +120,8 @@ Each pretrained model is evaluated on all three period test sets, resulting in *
 ├── demo/
 │   ├── demo.py               # Demo script (python demo/demo.py)
 │   └── sample_reviews.txt    # Demo input reviews (one per line)
+├── experiments/
+│   └── clip_test.py          # Supplementary gradient clipping check
 ├── src/
 │   ├── config.py             # Hyperparameters, paths, small/large dataset settings
 │   ├── prepare_data.py       # Data filtering and reservoir sampling
